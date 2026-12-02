@@ -1,0 +1,574 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>منصة مسارك</title>
+    <link href="https://googleapis.com" rel="stylesheet">
+    <style>
+        :root {
+            --bg-main: #E6F2F8;
+            --primary: #4A8DB7;
+            --primary-hover: #3B769B;
+            --text-dark: #1E3A52;
+            --text-muted: #5C7385;
+            --card-bg: #FFFFFF;
+            --card-border: #A8CCE0;
+            --footer-bg: #234257;
+        }
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Tajawal', sans-serif;
+        }
+        body {
+            background-color: var(--bg-main);
+            color: var(--text-dark);
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+        }
+        #welcome-screen {
+            flex: 1;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+        }
+        .welcome-card {
+            background: var(--card-bg);
+            padding: 50px 40px;
+            border-radius: 20px;
+            box-shadow: 0 10px 30px rgba(30, 58, 82, 0.08);
+            text-align: center;
+            max-width: 550px;
+            width: 100%;
+        }
+        .logo-box {
+            width: 70px;
+            height: 70px;
+            background-color: var(--primary);
+            color: white;
+            font-size: 36px;
+            font-weight: 800;
+            border-radius: 16px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin: 0 auto 25px;
+            box-shadow: 0 6px 15px rgba(74, 141, 183, 0.3);
+        }
+        .welcome-card h1 {
+            font-size: 32px;
+            font-weight: 800;
+            color: var(--text-dark);
+            margin-bottom: 12px;
+        }
+        .welcome-card p {
+            font-size: 16px;
+            color: var(--text-muted);
+            margin-bottom: 30px;
+            line-height: 1.6;
+        }
+        .btn-primary {
+            background-color: var(--primary);
+            color: white;
+            border: none;
+            padding: 12px 36px;
+            font-size: 16px;
+            font-weight: 700;
+            border-radius: 50px;
+            cursor: pointer;
+            transition: all 0.25s ease;
+            display: inline-block;
+        }
+        .btn-primary:hover {
+            background-color: var(--primary-hover);
+            transform: translateY(-2px);
+            box-shadow: 0 6px 15px rgba(74, 141, 183, 0.3);
+        }
+        .modal-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(30, 58, 82, 0.55);
+            display: none;
+            align-items: center;
+            justify-content: center;
+            z-index: 1000;
+            padding: 20px;
+        }
+        .modal-box {
+            background: var(--card-bg);
+            padding: 35px 30px;
+            border-radius: 20px;
+            max-width: 420px;
+            width: 100%;
+            position: relative;
+            text-align: center;
+            box-shadow: 0 15px 40px rgba(0, 0, 0, 0.15);
+        }
+        .close-modal {
+            position: absolute;
+            top: 18px;
+            right: 22px;
+            font-size: 24px;
+            color: var(--primary);
+            cursor: pointer;
+            background: none;
+            border: none;
+            font-weight: bold;
+        }
+        .modal-box h2 {
+            font-size: 26px;
+            margin-bottom: 22px;
+            color: var(--text-dark);
+        }
+        .input-group {
+            margin-bottom: 16px;
+        }
+        .input-group input {
+            width: 100%;
+            padding: 13px 16px;
+            border: 1.5px solid var(--card-border);
+            border-radius: 10px;
+            font-size: 15px;
+            outline: none;
+        }
+        .modal-box .btn-primary {
+            width: 100%;
+            margin-top: 8px;
+            padding: 13px;
+        }
+        .switch-auth {
+            margin-top: 18px;
+            font-size: 14px;
+            color: var(--text-muted);
+        }
+        .switch-auth span {
+            color: var(--primary);
+            font-weight: 700;
+            cursor: pointer;
+            text-decoration: underline;
+        }
+        #main-app {
+            display: none;
+            flex-direction: column;
+            min-height: 100vh;
+        }
+        header {
+            background: #F4F9FC;
+            padding: 15px 5%;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            border-bottom: 1px solid #D5E6F0;
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+        .brand {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            cursor: pointer;
+            color: var(--text-dark);
+        }
+        .brand-icon {
+            width: 38px;
+            height: 38px;
+            background: var(--primary);
+            color: white;
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 800;
+            font-size: 20px;
+        }
+        .brand-name {
+            font-size: 22px;
+            font-weight: 800;
+            color: var(--primary);
+        }
+        nav {
+            display: flex;
+            gap: 28px;
+        }
+        nav a {
+            text-decoration: none;
+            color: var(--text-dark);
+            font-weight: 700;
+            font-size: 16px;
+            cursor: pointer;
+        }
+        nav a:hover, nav a.active {
+            color: var(--primary);
+        }
+        .btn-logout {
+            background: var(--primary);
+            color: white;
+            border: none;
+            padding: 9px 22px;
+            border-radius: 50px;
+            font-weight: 700;
+            font-size: 14px;
+            cursor: pointer;
+        }
+        .container {
+            max-width: 1000px;
+            width: 92%;
+            margin: 40px auto;
+            flex: 1;
+        }
+        .page-title {
+            text-align: center;
+            font-size: 30px;
+            font-weight: 800;
+            margin-bottom: 35px;
+            color: var(--text-dark);
+        }
+        .cards-list {
+            display: flex;
+            flex-direction: column;
+            gap: 22px;
+        }
+        .card {
+            background: var(--card-bg);
+            border: 1.8px solid var(--card-border);
+            border-radius: 16px;
+            padding: 32px 25px;
+            text-align: center;
+            box-shadow: 0 4px 12px rgba(30, 58, 82, 0.04);
+            transition: all 0.25s ease;
+        }
+        .card.clickable {
+            cursor: pointer;
+        }
+        .card:hover {
+            transform: translateY(-3px);
+            border-color: var(--primary);
+        }
+        .card h3 {
+            font-size: 22px;
+            font-weight: 800;
+            margin-bottom: 10px;
+            color: var(--text-dark);
+        }
+        .card p {
+            font-size: 15px;
+            color: var(--text-muted);
+            margin-bottom: 22px;
+            line-height: 1.6;
+        }
+        .card.clickable p {
+            margin-bottom: 0;
+        }
+        .back-btn {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            background: white;
+            color: var(--primary);
+            border: 1.5px solid var(--card-border);
+            padding: 8px 18px;
+            border-radius: 50px;
+            font-weight: 700;
+            font-size: 14px;
+            cursor: pointer;
+            margin-bottom: 20px;
+        }
+        .view-section {
+            display: none;
+        }
+        .view-section.active {
+            display: block;
+        }
+        footer {
+            background-color: var(--footer-bg);
+            color: white;
+            text-align: center;
+            padding: 18px;
+            font-size: 14px;
+            margin-top: 50px;
+        }
+    </style>
+</head>
+<body>
+
+    <section id="welcome-screen">
+        <div class="welcome-card">
+            <div class="logo-box">م</div>
+            <h1>منصة مسارك</h1>
+            <p>منصتك الشاملة لتبدأ رحلتك نحو مستقبل أفضل</p>
+            <button class="btn-primary" onclick="openModal('login')">ابدأ رحلتك</button>
+        </div>
+    </section>
+
+    <div id="auth-modal" class="modal-overlay">
+        <div class="modal-box">
+            <button class="close-modal" onclick="closeModal()">×</button>
+            <h2 id="modal-title">سجل دخولك</h2>
+            <form onsubmit="handleAuth(event)">
+                <div class="input-group">
+                    <input type="text" id="username" placeholder="اسم المستخدم" required>
+                </div>
+                <div class="input-group" id="email-group" style="display: none;">
+                    <input type="email" id="email" placeholder="البريد الإلكتروني">
+                </div>
+                <div class="input-group">
+                    <input type="password" id="password" placeholder="كلمة المرور" required>
+                </div>
+                <button type="submit" class="btn-primary" id="modal-submit-btn">تسجيل الدخول</button>
+            </form>
+            <div class="switch-auth" id="switch-text">
+                ليس لديك حساب؟ <span onclick="toggleAuthMode()">أنشئ حساباً جديداً</span>
+            </div>
+        </div>
+    </div>
+
+    <div id="main-app">
+        <header>
+            <div class="brand" onclick="navigateTo('home')">
+                <div class="brand-icon">م</div>
+                <span class="brand-name">مسارك</span>
+            </div>
+            <nav>
+                <a id="nav-home" class="active" onclick="navigateTo('home')">الرئيسية</a>
+                <a id="nav-about" onclick="navigateTo('about')">من نحن</a>
+                <a id="nav-contact" onclick="navigateTo('contact')">تواصل معنا</a>
+            </nav>
+            <button class="btn-logout" onclick="logout()">تسجيل الخروج</button>
+        </header>
+
+        <div class="container">
+            <div id="view-home" class="view-section active">
+                <h2 class="page-title">اختر مسارك</h2>
+                <div class="cards-list">
+                    <div class="card clickable" onclick="navigateTo('path-students')">
+                        <h3>🎓 الطلاب والخريجون الجدد</h3>
+                        <p>اكتشف ميولك، أنشئ سيرتك الذاتية، وتأهل لسوق العمل.</p>
+                    </div>
+                    <div class="card clickable" onclick="navigateTo('path-jobseekers')">
+                        <h3>💼 الباحثون عن عمل</h3>
+                        <p>طور سيرتك، اكتسب مهارات، واجتاز المقابلات بثقة.</p>
+                    </div>
+                    <div class="card clickable" onclick="navigateTo('path-employees')">
+                        <h3>🌟 الموظفون وطالبو التطوير</h3>
+                        <p>طور مهاراتك واستكشف فرصاً وظيفية أفضل.</p>
+                    </div>
+                </div>
+            </div>
+            <div id="view-path-students" class="view-section">
+                <button class="back-btn" onclick="navigateTo('home')">→ العودة للمسارات</button>
+                <h2 class="page-title">🎓 الطلاب والخريجون الجدد</h2>
+                <div class="cards-list">
+                    <div class="card">
+                        <h3>🧭 اكتشف ميولك وتخصصك</h3>
+                        <p>اختبر نفسك وتعرف على التخصصات الأنسب لك من خلال اختبارنا التوجيهي.</p>
+                        <button class="btn-primary" onclick="openTgChannel()">ابدأ الاختبار</button>
+                    </div>
+
+                    <div class="card">
+                        <h3>📝 أنشئ سيرتك الذاتية الأولى</h3>
+                        <p>نماذج وأدلة شاملة لبناء سيرتك الذاتية وتطويرها.</p>
+                        <button class="btn-primary" onclick="openTgChannel()">ابدأ التطوير</button>
+                    </div>
+
+                    <div class="card">
+                        <h3>📚 تدريب وتأهيل لسوق العمل</h3>
+                        <p>دورات تدريبية مجانية ومعتمدة تؤهلك للعمل في مختلف القطاعات.</p>
+                        <button class="btn-primary" onclick="openTgChannel()">ابدأ التعلم</button>
+                    </div>
+
+                    <div class="card">
+                        <h3>🎯 فرص تدريب وتوظيف</h3>
+                        <p>أحدث فرص التدريب التعاوني والوظائف للمبتدئين في المملكة.</p>
+                        <button class="btn-primary" onclick="openTgChannel()">تصفح الفرص</button>
+                    </div>
+                </div>
+            </div>
+
+            <div id="view-path-jobseekers" class="view-section">
+                <button class="back-btn" onclick="navigateTo('home')">→ العودة للمسارات</button>
+                <h2 class="page-title">💼 الباحثون عن عمل</h2>
+                <div class="cards-list">
+                    <div class="card">
+                        <h3>✏️ طور وحدث سيرتك الذاتية</h3>
+                        <p>أدلة ونماذج حديثة لتحديث سيرتك الذاتية وجذب انتباه أصحاب العمل.</p>
+                        <button class="btn-primary" onclick="openTgChannel()">ابدأ التطوير</button>
+                    </div>
+
+                    <div class="card">
+                        <h3>🛠️ مهارات تزيد فرص قبولك</h3>
+                        <p>دورات في المهارات الأكثر طلباً في سوق العمل — مجانية ومعتمدة.</p>
+                        <button class="btn-primary" onclick="openTgChannel()">تعلم المهارات</button>
+                    </div>
+
+                    <div class="card">
+                        <h3>🎤 اجتياز المقابلة الشخصية</h3>
+                        <p>دليل شامل لأنواع المقابلات والأسئلة الشائعة وكيفية الإجابة بثقة.</p>
+                        <button class="btn-primary" onclick="openTgChannel()">استعد للمقابلة</button>
+                    </div>
+
+                    <div class="card">
+                        <h3>🔍 وظائف متاحة</h3>
+                        <p>أحدث الوظائف من كبرى الشركات والمنصات الموثوقة — محدثة يومياً.</p>
+                        <button class="btn-primary" onclick="openTgChannel()">ابحث عن وظيفة</button>
+                    </div>
+                </div>
+            </div>
+
+            <div id="view-path-employees" class="view-section">
+                <button class="back-btn" onclick="navigateTo('home')">→ العودة للمسارات</button>
+                <h2 class="page-title">🌟 الموظفون وطالبو التطوير</h2>
+                <div class="cards-list">
+                    <div class="card">
+                        <h3>📈 تطوير المهارات الوظيفية والقيادية</h3>
+                        <p>دورات متخصصة في الإدارة والقيادة للارتقاء بمستواك الوظيفي.</p>
+                        <button class="btn-primary" onclick="openTgChannel()">ابدأ التعلم</button>
+                    </div>
+
+                    <div class="card">
+                        <h3>🏅 التأهيل للترقيات والمناصب العليا</h3>
+                        <p>ما تحتاجه من مهارات وخبرات لتكون مرشحاً للترقية والمناصب القيادية.</p>
+                        <button class="btn-primary" onclick="openTgChannel()">اكتشف المسار</button>
+                    </div>
+
+                    <div class="card">
+                        <h3>🔄 تغيير مسارك المهني</h3>
+                        <p>خطوات مدروسة لتغيير مجالك المهني بثقة ونجاح.</p>
+                        <button class="btn-primary" onclick="openTgChannel()">خطوات التغيير</button>
+                    </div>
+
+                    <div class="card">
+                        <h3>💡 استشارات مهنية</h3>
+                        <p>منصات استشارية موثوقة تساعدك في اتخاذ قراراتك المهنية.</p>
+                        <button class="btn-primary" onclick="openTgChannel()">اطلب استشارة</button>
+                    </div>
+                </div>
+            </div>
+            <div id="view-about" class="view-section">
+                <h2 class="page-title">من نحن</h2>
+                <div class="card">
+                    <h3>منصة مسارك — بوابتك نحو مستقبل مهني واعد</h3>
+                    <p>
+                        "مسارك" هي منصة توجيهية وتطويرية شاملة تهدف إلى تمكين الشباب، الطلاب، الخريجين، والباحثين عن عمل، بالإضافة إلى الموظفين الطموحين في المملكة.
+                        نجمع لك في مكان واحد أهم الأدوات، النماذج الاحترافية، الدورات المعتمدة، والفرص التدريبية والوظيفية المحدثة باستمرار عبر قناتنا الرسمية، لنساعدك على اتخاذ قراراتك المهنية بثقة ووضوح.
+                    </p>
+                    <button class="btn-primary" onclick="openTgChannel()">انضم إلى قناتنا الرسمية</button>
+                </div>
+            </div>
+
+            <div id="view-contact" class="view-section">
+                <h2 class="page-title">تواصل معنا</h2>
+                <div class="card">
+                    <h3>هل لديك سؤال أو استفسار حول المنصة؟</h3>
+                    <p>يسعدنا استقبال جميع أسئلتكم واستفساراتكم والرد عليها مباشرة عبر قناتنا المخصصة للاستفسارات على تليجرام.</p>
+                    <button class="btn-primary" onclick="openTgBot()">تواصل معنا عبر تليجرام</button>
+                </div>
+            </div>
+        </div>
+
+        <footer>
+            منصة مسارك © 2026
+        </footer>
+    </div>
+
+    <script>
+        let isLoginMode = true;
+
+        function openModal(mode) {
+            isLoginMode = (mode === 'login');
+            updateModalUI();
+            document.getElementById('auth-modal').style.display = 'flex';
+        }
+
+        function closeModal() {
+            document.getElementById('auth-modal').style.display = 'none';
+        }
+
+        function toggleAuthMode() {
+            isLoginMode = !isLoginMode;
+            updateModalUI();
+        }
+
+        function updateModalUI() {
+            const title = document.getElementById('modal-title');
+            const submitBtn = document.getElementById('modal-submit-btn');
+            const switchText = document.getElementById('switch-text');
+            const emailGroup = document.getElementById('email-group');
+
+            if (isLoginMode) {
+                title.innerText = 'سجل دخولك';
+                submitBtn.innerText = 'تسجيل الدخول';
+                emailGroup.style.display = 'none';
+                switchText.innerHTML = 'ليس لديك حساب؟ <span onclick="toggleAuthMode()">أنشئ حساباً جديداً</span>';
+            } else {
+                title.innerText = 'أنشئ حساباً جديداً';
+                submitBtn.innerText = 'إنشاء الحساب';
+                emailGroup.style.display = 'block';
+                switchText.innerHTML = 'لديك حساب بالفعل؟ <span onclick="toggleAuthMode()">سجل دخولك</span>';
+            }
+        }
+
+        function handleAuth(event) {
+            event.preventDefault();
+            closeModal();
+            document.getElementById('welcome-screen').style.display = 'none';
+            document.getElementById('main-app').style.display = 'flex';
+            navigateTo('home');
+        }
+
+        function logout() {
+            document.getElementById('main-app').style.display = 'none';
+            document.getElementById('welcome-screen').style.display = 'flex';
+            document.getElementById('username').value = '';
+            document.getElementById('password').value = '';
+        }
+
+        function navigateTo(viewId) {
+            document.querySelectorAll('.view-section').forEach(sec => {
+                sec.classList.remove('active');
+            });
+            document.getElementById('view-' + viewId).classList.add('active');
+
+            document.querySelectorAll('nav a').forEach(link => {
+                link.classList.remove('active');
+            });
+            if (viewId === 'home' || viewId.startsWith('path-')) {
+                document.getElementById('nav-home').classList.add('active');
+            } else if (viewId === 'about') {
+                document.getElementById('nav-about').classList.add('active');
+            } else if (viewId === 'contact') {
+                document.getElementById('nav-contact').classList.add('active');
+            }
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        function openTgChannel() {
+            window.location.href = "tg://join?invite=_mDfOdzACSYyMDBk";
+            setTimeout(function() {
+                window.open("https://t.me", "_blank");
+            }, 1000);
+        }
+
+        function openTgBot() {
+            window.location.href = "tg://resolve?domain=Wejhatak_Questions_bot";
+            setTimeout(function() {
+                window.open("https://t.me", "_blank");
+            }, 1000);
+        }
+
+        window.onclick = function(event) {
+            const modal = document.getElementById('auth-modal');
+            if (event.target === modal) {
+                closeModal();
+            }
+        }
+    </script>
+</body>
+</html>
